@@ -1,0 +1,61 @@
+﻿@model InventoryMvcApp.Models.Equipment
+@{ ViewData["Title"] = "Equipment Details"; }
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">@Model.ItemName (@Model.AssetTag)</h4>
+        <span class="badge bg-light text-dark">@Model.Category?.Name</span>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4"><strong>Brand:</strong> @Model.Brand</div>
+            <div class="col-md-4"><strong>Unit Cost:</strong> ₱@Model.UnitCost.ToString("N2")</div>
+            <div class="col-md-4"><strong>Date Acquired:</strong> @Model.DateAcquired.ToString("yyyy-MM-dd")</div>
+            <div class="col-md-4"><strong>Total Quantity:</strong> @Model.TotalQuantity</div>
+            <div class="col-md-4"><strong>Available Stock:</strong> @Model.AvailableStock</div>
+            <div class="col-md-4">
+                <strong>Condition:</strong>
+                <span class="badge @(Model.IsOperational ? "bg-success" : "bg-warning text-dark")">
+                    @(Model.IsOperational ? "Operational" : "Under Repair")
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h5 class="fw-bold mb-3">Borrow History (@Model.BorrowRecords.Count)</h5>
+@if (!Model.BorrowRecords.Any())
+{
+    <div class="alert alert-secondary">No borrow records for this equipment yet.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped bg-white align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Record ID</th>
+                <th>Borrower</th>
+                <th>Quantity</th>
+                <th>Borrow Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.BorrowRecords)
+            {
+                <tr>
+                    <td>@r.Id</td>
+                    <td>@r.Borrower?.FullName (@r.Borrower?.IdNumber)</td>
+                    <td>@r.Quantity</td>
+                    <td>@r.BorrowDate.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        <span class="badge @(r.IsReturned ? "bg-success" : "bg-warning text-dark")">
+                            @(r.IsReturned ? "Returned" : "Borrowed")
+                        </span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+<a asp-action="Index" class="btn btn-secondary mt-2">Back to Equipments</a>

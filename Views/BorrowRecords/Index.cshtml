@@ -1,0 +1,57 @@
+﻿@model IEnumerable<InventoryMvcApp.Models.BorrowRecord>
+@{ ViewData["Title"] = "Borrow Records"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="fw-bold mb-0">Borrowing &amp; Return Records</h2>
+    <a asp-action="Create" class="btn btn-primary">+ New Borrow Request</a>
+</div>
+
+<div class="table-responsive shadow-sm rounded">
+    <table class="table table-bordered table-hover bg-white align-middle mb-0">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Borrower</th>
+                <th>Equipment</th>
+                <th>Qty</th>
+                <th>Borrow Date</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.Id</td>
+                    <td><strong>@r.Borrower?.FullName</strong> <span class="text-muted small">(@r.Borrower?.IdNumber)</span></td>
+                    <td><code>@r.Equipment?.AssetTag</code> - @r.Equipment?.ItemName</td>
+                    <td><span class="badge bg-dark">@r.Quantity</span></td>
+                    <td>@r.BorrowDate.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        @if (r.IsReturned)
+                        {
+                            <span class="badge bg-success">Returned</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Active / Borrowed</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        @if (!r.IsReturned)
+                        {
+                            <form asp-action="ReturnItem" asp-route-id="@r.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success">Return Item</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-muted small">Stock Restored</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
